@@ -2,7 +2,7 @@ import io
 import json
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
 from abiextract.cli import main
@@ -80,3 +80,10 @@ class CliTest(unittest.TestCase):
             payload = json.loads(out.getvalue())
             self.assertEqual(payload['functions'], [])
             self.assertEqual(payload['events'][0]['topic'][:10], '0xddf252ad')
+
+    def test_missing_file(self):
+        err = io.StringIO()
+        with redirect_stdout(io.StringIO()), redirect_stderr(err):
+            code = main(['does-not-exist.json'])
+        self.assertEqual(code, 2)
+        self.assertIn('abiextract:', err.getvalue())

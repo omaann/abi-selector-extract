@@ -28,9 +28,13 @@ def _text(functions, events):
 def main(argv=None):
     args = build_parser().parse_args(argv)
     want_selectors = args.selectors or not (args.selectors or args.events)
-    abi = load_abi(args.abi_file)
-    functions = function_rows(abi) if want_selectors else []
-    events = event_rows(abi) if args.events else []
+    try:
+        abi = load_abi(args.abi_file)
+        functions = function_rows(abi) if want_selectors else []
+        events = event_rows(abi) if args.events else []
+    except (OSError, json.JSONDecodeError, ValueError) as exc:
+        print(f'abiextract: {exc}', file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps({'functions': functions, 'events': events}, indent=2))
     else:
